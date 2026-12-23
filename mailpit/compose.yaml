@@ -1,0 +1,24 @@
+# Local test mail host: accepts and stores all mail, delivers nothing.
+#   SMTP:      localhost:1025 (no TLS; any or no credentials)
+#   Web inbox: http://localhost:8025
+# From other containers, use host.docker.internal:1025.
+name: mailpit
+
+services:
+  mailpit:
+    image: axllent/mailpit:v1.35.1
+    container_name: mailpit
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:1025:1025"
+      - "127.0.0.1:8025:8025"
+    environment:
+      MP_DATABASE: /data/mailpit.db
+      MP_MAX_MESSAGES: 0 # keep everything (default prunes to 500)
+      MP_SMTP_AUTH_ACCEPT_ANY: 1
+      MP_SMTP_AUTH_ALLOW_INSECURE: 1
+    volumes:
+      - data:/data
+
+volumes:
+  data:
